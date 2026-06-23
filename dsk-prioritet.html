@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ДСК Приоритет — Дорожно-строительная лаборатория</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --color-red: #E22227;
+    --color-red-mid: #C7080C;
+    --color-red-dark: #6C0102;
+    --color-red-deep: #440101;
+    --color-slate: #222B31;
+    --color-slate-muted: #55666E;
+
+    --black: #222B31;
+    --white: #F4F5F6;
+    --accent: #E22227;
+    --accent2: #C7080C;
+    --accent-dark: #6C0102;
+    --accent-deep: #440101;
+    --gray: #55666E;
+    --light-gray: #C5CCD0;
+    --section-bg: #E4E8EB;
+    --card-bg: #FFFFFF;
+
+    --black-rgb: 34, 43, 49;
+    --accent-rgb: 226, 34, 39;
+    --white-rgb: 244, 245, 246;
+    --slate-muted-rgb: 85, 102, 110;
+
+    --bg-scroll: url('background.png');
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Mulish', sans-serif;
+    position: relative;
+    background: var(--black);
+    color: var(--black);
+    overflow-x: hidden;
+  }
+
+  /* Фон отдельным слоем: вся картинка целиком + параллакс */
+  .scroll-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .scroll-bg__inner {
+    width: 100%;
+    aspect-ratio: 606 / 1024;
+    background-image: var(--bg-scroll);
+    background-size: 100% 100%;
+    background-position: center top;
+    background-repeat: no-repeat;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-bg__inner { will-change: auto; }
+  }
+
+  body > *:not(.scroll-bg) { position: relative; z-index: 1; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5%;
+    height: 72px;
+    background: var(--black);
+    border-bottom: 2px solid var(--accent);
+  }
+
+  .nav-brand {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .logo-top {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px; letter-spacing: 3px;
+    color: var(--accent);
+  }
+  .logo-sub {
+    font-size: 9px; letter-spacing: 4px; text-transform: uppercase;
+    color: rgba(var(--white-rgb), 0.5);
+    margin-top: 2px;
+  }
+
+  .nav-end {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-shrink: 0;
+  }
+
+  .logo-corner {
+    display: block;
+    cursor: pointer;
+    flex-shrink: 0;
+    line-height: 0;
+  }
+  .logo-corner img {
+    height: 48px;
+    width: auto;
+    max-width: 130px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .nav-links {
+    display: flex; gap: 36px; list-style: none;
+  }
+  .nav-links a {
+    font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+    color: rgba(var(--white-rgb), 0.75);
+    text-decoration: none;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+
+  .lang-switcher {
+    display: flex; gap: 4px;
+  }
+  .lang-btn {
+    font-family: 'Mulish', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    padding: 5px 10px;
+    border: 1px solid rgba(var(--accent-rgb), 0.35);
+    background: transparent;
+    color: rgba(var(--white-rgb), 0.5);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .lang-btn.active, .lang-btn:hover {
+    background: var(--accent);
+    color: var(--white);
+    border-color: var(--accent);
+  }
+
+  /* ── PAGES ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    background: linear-gradient(to bottom, rgba(var(--black-rgb), 0.88) 0%, rgba(var(--black-rgb), 0.72) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(72px + 48px) 6% 80px;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent, transparent 10px,
+      rgba(var(--accent-rgb), 0.06) 10px, rgba(var(--accent-rgb), 0.06) 11px
+    );
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative; z-index: 1;
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(var(--accent-rgb), 0.45);
+    padding: 6px 14px;
+    margin-bottom: 32px;
+    width: fit-content;
+  }
+  .hero-badge::before {
+    content: ''; width: 6px; height: 6px;
+    background: var(--accent); border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 7vw, 96px);
+    line-height: 0.92;
+    color: var(--white);
+    margin-bottom: 28px;
+  }
+  .hero-title span { color: var(--accent); display: block; }
+
+  .hero-desc {
+    font-size: clamp(14px, 2vw, 16px);
+    line-height: 1.75; font-weight: 300;
+    color: rgba(var(--white-rgb), 0.7);
+    max-width: 560px;
+    margin: 0 auto 40px;
+  }
+
+  .hero-cta {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn-primary {
+    font-family: 'Mulish', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    padding: 16px 32px;
+    background: var(--accent);
+    color: var(--white);
+    border: none; cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+
+  .btn-outline {
+    font-family: 'Mulish', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    padding: 15px 32px;
+    background: transparent;
+    color: var(--white);
+    border: 1px solid rgba(var(--white-rgb), 0.35);
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── ABOUT STRIP ── */
+  .about-strip {
+    background: var(--accent);
+    padding: 28px 8%;
+    display: flex; align-items: center; gap: 48px;
+    flex-wrap: wrap;
+  }
+  .about-strip-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    color: rgba(var(--white-rgb), 0.75);
+    white-space: nowrap;
+  }
+  .about-strip-text {
+    font-size: 14px; font-weight: 600; color: var(--white);
+    line-height: 1.5;
+  }
+
+  /* ── ABOUT SECTION ── */
+  .section {
+    padding: 96px 8%;
+    background: rgba(var(--white-rgb), 0.9);
+  }
+  .section-alt { background: rgba(var(--slate-muted-rgb), 0.12); }
+
+  /* Главная: фон прозрачный, белые «карточки» только у текста */
+  #page-home .section {
+    background: transparent;
+  }
+
+  #page-home .content-card,
+  #page-home .contact-cell {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  #page-home .content-card {
+    padding: 40px 44px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  }
+
+  #page-home .section-split .split-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 48px);
+    align-items: stretch;
+    width: 100%;
+  }
+
+  #page-home .split-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  #page-home .split-text .content-card {
+    width: 100%;
+    height: 100%;
+  }
+
+  #page-home .split-carousel {
+    min-height: 360px;
+  }
+
+  #page-home .carousel {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 360px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    background: rgba(var(--black-rgb), 0.25);
+  }
+
+  #page-home .carousel-track {
+    display: flex;
+    height: 100%;
+    transition: transform 0.45s ease;
+  }
+
+  #page-home .carousel-slide {
+    flex: 0 0 100%;
+    min-height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(var(--black-rgb), 0.4);
+    color: rgba(var(--white-rgb), 0.5);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  #page-home .carousel-slide img {
+    width: 100%;
+    height: 100%;
+    min-height: 360px;
+    object-fit: cover;
+    display: block;
+  }
+
+  #page-home .carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(var(--accent-rgb), 0.55);
+    background: rgba(var(--black-rgb), 0.55);
+    color: var(--accent);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  #page-home .carousel-btn:hover {
+    background: rgba(var(--black-rgb), 0.85);
+    border-color: var(--accent);
+  }
+  #page-home .carousel-btn--prev { left: 12px; }
+  #page-home .carousel-btn--next { right: 12px; }
+
+  #page-home .carousel-dots {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 2;
+  }
+  #page-home .carousel-dot {
+    width: 8px;
+    height: 8px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(var(--white-rgb), 0.35);
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.2s, transform 0.2s;
+  }
+  #page-home .carousel-dot.active {
+    background: var(--accent);
+    transform: scale(1.2);
+  }
+
+  #page-home .section-contacts {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  #page-home .contacts-head {
+    width: 100%;
+    max-width: 640px;
+    margin-bottom: 40px;
+    padding-left: 20px;
+    border-left: 3px solid var(--accent);
+  }
+
+  #page-home .contacts-head .section-label {
+    margin-bottom: 10px;
+    color: var(--white);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+  }
+
+  #page-home .contacts-hint {
+    font-size: clamp(14px, 2vw, 16px);
+    font-weight: 300;
+    line-height: 1.6;
+    color: rgba(var(--white-rgb), 0.85);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  }
+
+  #page-home .contacts-grid {
+    width: 100%;
+    margin-top: 0;
+  }
+
+  #page-home .socials-row {
+    margin-top: 32px;
+    width: 100%;
+  }
+
+  #page-home .social-link {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-color: rgba(255, 255, 255, 0.45);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  }
+
+  .section-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 4vw, 56px);
+    line-height: 1;
+    margin-bottom: 24px;
+  }
+  .section-body {
+    font-size: 15px; line-height: 1.8; font-weight: 300;
+    color: var(--gray);
+    max-width: 640px;
+  }
+
+  /* ── CONTACTS GRID ── */
+  .contacts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1px;
+    background: var(--light-gray);
+    border: 1px solid var(--light-gray);
+    margin-top: 64px;
+  }
+  .contact-cell {
+    background: var(--white);
+    padding: 36px 32px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .contact-cell-icon {
+    width: 40px; height: 40px;
+    background: var(--black);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 12px;
+  }
+  .contact-cell-icon svg { width: 20px; height: 20px; fill: var(--accent); }
+  .contact-cell-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .contact-cell-value {
+    font-size: 15px; font-weight: 600; color: var(--black);
+    line-height: 1.4;
+  }
+  .contact-cell-value a {
+    color: inherit; text-decoration: none;
+  }
+  .contact-cell-value a:hover { color: var(--accent2); }
+
+  /* ── SOCIAL ── */
+  .socials-row {
+    display: flex; gap: 16px; margin-top: 48px; flex-wrap: wrap;
+  }
+  .social-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 20px;
+    border: 1px solid var(--light-gray);
+    text-decoration: none;
+    color: var(--black);
+    font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .social-link:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(var(--accent-rgb),0.05);
+  }
+  .social-link svg { width: 18px; height: 18px; }
+
+  /* ── SERVICES PAGE ── */
+  .services-hero {
+    background: linear-gradient(to bottom, rgba(var(--black-rgb),0.82), rgba(var(--black-rgb),0.88));
+    padding: 140px 8% 80px;
+    position: relative; overflow: hidden;
+  }
+  .services-hero::before {
+    content: '';
+    position: absolute; right: -80px; top: -80px;
+    width: 500px; height: 500px;
+    border: 1px solid rgba(var(--accent-rgb),0.1);
+    border-radius: 50%;
+  }
+  .services-hero::after {
+    content: '';
+    position: absolute; right: 40px; top: 40px;
+    width: 300px; height: 300px;
+    border: 1px solid rgba(var(--accent-rgb),0.07);
+    border-radius: 50%;
+  }
+  .services-hero-content { position: relative; z-index: 1; }
+  .services-hero .section-title { color: var(--white); }
+
+  .services-grid {
+    padding: 80px 8%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+  }
+
+  .service-card {
+    background: var(--card-bg);
+    border: 1px solid var(--light-gray);
+    padding: 40px 36px;
+    position: relative;
+    transition: border-color 0.2s, transform 0.2s;
+    overflow: hidden;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 3px; height: 0;
+    background: var(--accent);
+    transition: height 0.3s;
+  }
+  .service-card:hover { border-color: rgba(var(--accent-rgb),0.4); transform: translateY(-3px); }
+  .service-card:hover::before { height: 100%; }
+
+  .service-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px; line-height: 1;
+    color: rgba(var(--black-rgb),0.05);
+    position: absolute; top: 16px; right: 24px;
+  }
+
+  .service-icon {
+    width: 48px; height: 48px;
+    background: var(--black);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 24px;
+  }
+  .service-icon svg { width: 24px; height: 24px; fill: var(--accent); }
+
+  .service-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px; line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .service-desc {
+    font-size: 14px; line-height: 1.7; font-weight: 300;
+    color: var(--gray);
+  }
+
+  .service-tags {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-top: 20px;
+  }
+  .service-tag {
+    font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    padding: 4px 10px;
+    background: var(--section-bg);
+    color: var(--gray);
+  }
+
+  /* ── ACCREDITATION CARD ── */
+  .accred-card {
+    margin: 0 8% 80px;
+    background: linear-gradient(135deg, rgba(var(--black-rgb),0.85), rgba(var(--black-rgb),0.8));
+    padding: 56px 64px;
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 48px; align-items: center;
+    position: relative; overflow: hidden;
+  }
+  .accred-card::after {
+    content: '';
+    position: absolute; bottom: -40px; right: -40px;
+    width: 200px; height: 200px;
+    border: 2px solid rgba(var(--accent-rgb),0.15);
+    border-radius: 50%;
+  }
+  .accred-card .section-title { color: var(--white); margin-bottom: 12px; }
+  .accred-card p { font-size: 14px; line-height: 1.7; color: rgba(var(--white-rgb),0.5); }
+  .accred-badge {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 8px; flex-shrink: 0;
+  }
+  .accred-badge-icon {
+    width: 80px; height: 80px;
+    border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+  }
+  .accred-badge-icon svg { width: 36px; height: 36px; fill: var(--accent); }
+  .accred-badge span {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: linear-gradient(to top, rgba(var(--black-rgb), 0.65), rgba(var(--black-rgb), 0.4));
+    padding: 40px 8%;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+    border-top: 1px solid rgba(var(--accent-rgb),0.2);
+  }
+  footer p {
+    font-size: 12px; color: rgba(var(--white-rgb),0.3);
+    letter-spacing: 1px;
+  }
+  footer .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px; color: var(--accent); letter-spacing: 3px;
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 768px) {
+    nav { padding: 0 4%; }
+    .logo-corner img { height: 36px; max-width: 96px; }
+    .nav-brand .logo-sub { display: none; }
+    .nav-links { display: none; }
+    .hero { padding: calc(72px + 32px) 5% 60px; }
+    .hero-content { max-width: 100%; }
+    .hero-title { font-size: clamp(44px, 12vw, 72px); }
+    .hero-cta { flex-direction: column; align-items: stretch; width: 100%; max-width: 320px; }
+    .hero-cta .btn-primary,
+    .hero-cta .btn-outline { width: 100%; text-align: center; }
+    .section, .services-grid { padding: 60px 5%; }
+    #page-home .content-card { padding: 28px 24px; }
+    #page-home .section-split .split-row {
+      grid-template-columns: 1fr;
+    }
+    #page-home .split-carousel { min-height: 280px; order: 2; }
+    #page-home .split-text { order: 1; }
+    #page-home .carousel,
+    #page-home .carousel-slide { min-height: 280px; }
+    .accred-card { margin: 0 5% 60px; padding: 36px 28px; grid-template-columns: 1fr; }
+    .contacts-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="scroll-bg" aria-hidden="true"><div class="scroll-bg__inner"></div></div>
+
+<!-- ═══════════════════════════ NAV ═══════════════════════════ -->
+<nav>
+  <div class="nav-brand" onclick="showPage('home')" role="button" tabindex="0" aria-label="На главную">
+    <span class="logo-top">ДСК Приоритет</span>
+    <span class="logo-sub" data-t="logo_sub">Дорожно-строительная лаборатория</span>
+  </div>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')" class="active" id="nav-home" data-t="nav_home">Главная</a></li>
+    <li><a onclick="showPage('services')" id="nav-services" data-t="nav_services">Услуги</a></li>
+    <li><a href="#contacts" id="nav-contacts" onclick="scrollToContacts(event)" data-t="nav_contacts">Контакты</a></li>
+  </ul>
+  <div class="nav-end">
+    <div class="lang-switcher">
+      <button class="lang-btn" onclick="setLang('kz')">ҚАЗ</button>
+      <button class="lang-btn active" onclick="setLang('ru')">РУС</button>
+      <button class="lang-btn" onclick="setLang('en')">ENG</button>
+    </div>
+    <div class="logo-corner" onclick="showPage('home')" role="button" tabindex="0" aria-label="На главную">
+      <img src="LOGOVECTOR.svg" alt="ДСК Приоритет" width="130" height="48">
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════ HOME PAGE ═══════════════════════════ -->
+<div id="page-home" class="page active">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge" data-t="hero_badge">Аккредитованная лаборатория</div>
+      <h1 class="hero-title">
+        ТОО<br>
+        <span>ДСК</span>
+        Приоритет
+      </h1>
+      <p class="hero-desc" data-t="hero_desc">
+        Независимая дорожно-строительная лаборатория Казахстана. Входной и исходящий контроль качества строительных материалов.
+      </p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="showPage('services')" data-t="hero_btn1">Наши услуги</button>
+        <a href="#contacts" class="btn-outline" onclick="scrollToContacts(event)" data-t="hero_btn2">Связаться</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT STRIP -->
+  <div class="about-strip">
+    <span class="about-strip-label" data-t="strip_label">ТОО «ДСК Приоритет»</span>
+    <span class="about-strip-text" data-t="strip_text">Контроль качества дорожно-строительных материалов · Входящий и исходящий контроль · Испытания и сертификация</span>
+  </div>
+
+  <!-- ABOUT SECTION -->
+  <section class="section section-split">
+    <div class="split-row">
+      <div class="split-text">
+        <div class="content-card">
+          <p class="section-label" data-t="about_label">О компании</p>
+          <h2 class="section-title" data-t="about_title">Качество дорог<br>начинается<br>в лаборатории</h2>
+          <p class="section-body" data-t="about_body">
+            ТОО «ДСК Приоритет» — специализированная дорожно-строительная лаборатория, осуществляющая независимый контроль качества строительных материалов, применяемых при возведении и реконструкции автомобильных дорог. Мы проводим испытания асфальтобетонных смесей, бетона, кернов и инертных материалов, обеспечивая соответствие требованиям действующих стандартов и нормативов Республики Казахстан.
+          </p>
+        </div>
+      </div>
+      <div class="split-carousel">
+        <div class="carousel" data-carousel="about">
+          <div class="carousel-track">
+            <div class="carousel-slide">
+              <img src="Photo1.jpeg" alt="Лаборатория ДСК Приоритет">
+            </div>
+            <div class="carousel-slide">
+              <img src="Photo2.jpeg" alt="Сотрудники ДСК Приоритет">
+            </div>
+          </div>
+          <button type="button" class="carousel-btn carousel-btn--prev" aria-label="Назад">‹</button>
+          <button type="button" class="carousel-btn carousel-btn--next" aria-label="Вперёд">›</button>
+          <div class="carousel-dots"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTS SECTION -->
+  <section class="section section-contacts" id="contacts">
+    <div class="contacts-head">
+      <p class="section-label" data-t="contacts_label">Контакты</p>
+      <p class="contacts-hint" data-t="contacts_hint">Позвоните, напишите на почту или в мессенджер — ответим в рабочее время</p>
+    </div>
+
+    <div class="contacts-grid">
+      <div class="contact-cell">
+        <div class="contact-cell-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        </div>
+        <span class="contact-cell-label" data-t="c_address_label">Адрес</span>
+        <span class="contact-cell-value" data-t="c_address">ЗКО, г. Уральск, Промзона Желаево 33/2</span>
+      </div>
+      <div class="contact-cell">
+        <div class="contact-cell-icon">
+          <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+        </div>
+        <span class="contact-cell-label" data-t="c_phone_label">Телефон</span>
+        <span class="contact-cell-value"><a href="tel:+77001230350">+7 (700) 123-03-50</a></span>
+      </div>
+      <div class="contact-cell">
+        <div class="contact-cell-icon">
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        </div>
+        <span class="contact-cell-label" data-t="c_email_label">Email</span>
+        <span class="contact-cell-value"><a href="mailto:lab_dskpr@mail.ru">lab_dskpr@mail.ru</a></span>
+      </div>
+      <div class="contact-cell">
+        <div class="contact-cell-icon">
+          <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+        </div>
+        <span class="contact-cell-label" data-t="c_hours_label">Режим работы</span>
+        <span class="contact-cell-value" data-t="c_hours">Пн–Пт: 09:00 – 18:00</span>
+      </div>
+    </div>
+
+    <!-- SOCIALS -->
+    <div class="socials-row">
+      <a href="https://www.instagram.com/dsk.prioritet?igsh=MWppaXc2MDczcTM4" target="_blank" rel="noopener noreferrer" class="social-link">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        Instagram
+      </a>
+      <a href="https://wa.me/77001230350" target="_blank" rel="noopener noreferrer" class="social-link">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp
+      </a>
+      <a href="https://t.me/dskprioritet" target="_blank" class="social-link">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+        Telegram
+      </a>
+      <a href="https://go.2gis.com/ocK8f" target="_blank" rel="noopener noreferrer" class="social-link">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        2GIS
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <span class="footer-logo">ДСК Приоритет</span>
+    <p data-t="footer_copy">© 2024 ТОО «ДСК Приоритет». Все права защищены.</p>
+    <p data-t="footer_rk">Республика Казахстан</p>
+  </footer>
+
+</div><!-- /page-home -->
+
+
+<!-- ═══════════════════════════ SERVICES PAGE ═══════════════════════════ -->
+<div id="page-services" class="page">
+
+  <section class="services-hero">
+    <div class="services-hero-content">
+      <p class="section-label" data-t="srv_label">ТОО «ДСК Приоритет»</p>
+      <h1 class="section-title" style="color:var(--white)" data-t="srv_title">Наши<br>услуги</h1>
+      <p class="section-body" data-t="srv_desc">
+        Полный спектр лабораторных испытаний дорожно-строительных материалов в соответствии с нормативными требованиями РК.
+      </p>
+    </div>
+  </section>
+
+  <div class="services-grid">
+
+    <div class="service-card">
+      <span class="service-num">01</span>
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+      </div>
+      <h3 class="service-title" data-t="s1_title">Испытания асфальтобетонной смеси</h3>
+      <p class="service-desc" data-t="s1_desc">Определение физико-механических характеристик асфальтобетонных смесей: водонасыщение, набухание, предел прочности, сдвигоустойчивость, трещиностойкость.</p>
+      <div class="service-tags">
+        <span class="service-tag" data-t="s1_t1">Входной контроль</span>
+        <span class="service-tag" data-t="s1_t2">Исходящий контроль</span>
+        <span class="service-tag">ГОСТ</span>
+      </div>
+    </div>
+
+    <div class="service-card">
+      <span class="service-num">02</span>
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <h3 class="service-title" data-t="s2_title">Испытания кернов</h3>
+      <p class="service-desc" data-t="s2_desc">Отбор и лабораторный анализ кернов из асфальтобетонного покрытия: определение толщины слоёв, плотности, состава и характеристик сцепления.</p>
+      <div class="service-tags">
+        <span class="service-tag" data-t="s2_t1">Буровые образцы</span>
+        <span class="service-tag" data-t="s2_t2">Анализ слоёв</span>
+      </div>
+    </div>
+
+    <div class="service-card">
+      <span class="service-num">03</span>
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+      </div>
+      <h3 class="service-title" data-t="s3_title">Испытания бетонной смеси и бетона</h3>
+      <p class="service-desc" data-t="s3_desc">Определение удобоукладываемости, прочности на сжатие и растяжение, морозостойкости, водонепроницаемости, класса и марки бетона по ГОСТ.</p>
+      <div class="service-tags">
+        <span class="service-tag" data-t="s3_t1">Свежий бетон</span>
+        <span class="service-tag" data-t="s3_t2">Затвердевший бетон</span>
+        <span class="service-tag">EN / ГОСТ</span>
+      </div>
+    </div>
+
+    <div class="service-card">
+      <span class="service-num">04</span>
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24"><path d="M2 20h20v-4H2v4zm2-3h2v2H4v-2zM2 4v4h20V4H2zm4 3H4V5h2v2zm-4 7h20v-4H2v4zm2-3h2v2H4v-2z"/></svg>
+      </div>
+      <h3 class="service-title" data-t="s4_title">Инертные материалы</h3>
+      <p class="service-desc" data-t="s4_desc">Полный комплекс испытаний щебня, гравия, песка и других инертных материалов: гранулометрия, прочность, морозостойкость, содержание пылевидных частиц.</p>
+      <div class="service-tags">
+        <span class="service-tag" data-t="s4_t1">Щебень / Гравий</span>
+        <span class="service-tag" data-t="s4_t2">Песок</span>
+        <span class="service-tag" data-t="s4_t3">Грунт</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ACCREDITATION CARD -->
+  <div class="accred-card">
+    <div>
+      <p class="section-label" data-t="acc_label">Документация</p>
+      <h2 class="section-title" data-t="acc_title">Аттестат<br>аккредитации</h2>
+      <p data-t="acc_desc">Лаборатория прошла процедуру аккредитации в соответствии с требованиями стандарта ISO/IEC 17025. Мы выдаём официальные протоколы испытаний, признаваемые государственными органами контроля и надзора Республики Казахстан.</p>
+      <div style="margin-top: 28px;">
+        <button class="btn-primary" data-t="acc_btn">Запросить копию аттестата</button>
+      </div>
+    </div>
+    <div class="accred-badge">
+      <div class="accred-badge-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+      </div>
+      <span data-t="acc_iso">ISO/IEC 17025</span>
+    </div>
+  </div>
+
+  <footer>
+    <span class="footer-logo">ДСК Приоритет</span>
+    <p data-t="footer_copy">© 2024 ТОО «ДСК Приоритет». Все права защищены.</p>
+    <p data-t="footer_rk">Республика Казахстан</p>
+  </footer>
+
+</div><!-- /page-services -->
+
+
+<script>
+// ═══ TRANSLATIONS ═══
+const T = {
+  ru: {
+    logo_sub: 'Дорожно-строительная лаборатория',
+    nav_home: 'Главная', nav_services: 'Услуги', nav_contacts: 'Контакты',
+    hero_badge: 'Аккредитованная лаборатория',
+    hero_title_line1: 'ТОО', hero_title_acc: 'ДСК', hero_title_end: 'Приоритет',
+    hero_desc: 'Независимая дорожно-строительная лаборатория Казахстана. Входной и исходящий контроль качества строительных материалов.',
+    hero_btn1: 'Наши услуги', hero_btn2: 'Связаться',
+    stat1: 'Лет опыта', stat2: 'Объектов проверено', stat3: 'Точность испытаний',
+    strip_label: 'ТОО «ДСК Приоритет»',
+    strip_text: 'Контроль качества дорожно-строительных материалов · Входящий и исходящий контроль · Испытания и сертификация',
+    about_label: 'О компании',
+    about_title: 'Качество дорог\nначинается\nв лаборатории',
+    about_body: 'ТОО «ДСК Приоритет» — специализированная дорожно-строительная лаборатория, осуществляющая независимый контроль качества строительных материалов, применяемых при возведении и реконструкции автомобильных дорог. Мы проводим испытания асфальтобетонных смесей, бетона, кернов и инертных материалов, обеспечивая соответствие требованиям действующих стандартов и нормативов Республики Казахстан.',
+    contacts_label: 'Контакты',
+    contacts_hint: 'Позвоните, напишите на почту или в мессенджер — ответим в рабочее время',
+    c_address_label: 'Адрес', c_address: 'ЗКО, г. Уральск, Промзона Желаево 33/2',
+    c_phone_label: 'Телефон',
+    c_email_label: 'Email',
+    c_hours_label: 'Режим работы', c_hours: 'Пн–Пт: 09:00 – 18:00',
+    footer_copy: '© 2024 ТОО «ДСК Приоритет». Все права защищены.',
+    footer_rk: 'Республика Казахстан',
+    srv_label: 'ТОО «ДСК Приоритет»',
+    srv_title: 'Наши\nуслуги',
+    srv_desc: 'Полный спектр лабораторных испытаний дорожно-строительных материалов в соответствии с нормативными требованиями РК.',
+    s1_title: 'Испытания асфальтобетонной смеси',
+    s1_desc: 'Определение физико-механических характеристик асфальтобетонных смесей: водонасыщение, набухание, предел прочности, сдвигоустойчивость, трещиностойкость.',
+    s1_t1: 'Входной контроль', s1_t2: 'Исходящий контроль',
+    s2_title: 'Испытания кернов',
+    s2_desc: 'Отбор и лабораторный анализ кернов из асфальтобетонного покрытия: определение толщины слоёв, плотности, состава и характеристик сцепления.',
+    s2_t1: 'Буровые образцы', s2_t2: 'Анализ слоёв',
+    s3_title: 'Испытания бетонной смеси и бетона',
+    s3_desc: 'Определение удобоукладываемости, прочности на сжатие и растяжение, морозостойкости, водонепроницаемости, класса и марки бетона по ГОСТ.',
+    s3_t1: 'Свежий бетон', s3_t2: 'Затвердевший бетон',
+    s4_title: 'Инертные материалы',
+    s4_desc: 'Полный комплекс испытаний щебня, гравия, песка и других инертных материалов: гранулометрия, прочность, морозостойкость, содержание пылевидных частиц.',
+    s4_t1: 'Щебень / Гравий', s4_t2: 'Песок', s4_t3: 'Грунт',
+    acc_label: 'Документация',
+    acc_title: 'Аттестат\nаккредитации',
+    acc_desc: 'Лаборатория прошла процедуру аккредитации в соответствии с требованиями стандарта ISO/IEC 17025. Мы выдаём официальные протоколы испытаний, признаваемые государственными органами контроля и надзора Республики Казахстан.',
+    acc_btn: 'Запросить копию аттестата',
+    acc_iso: 'ISO/IEC 17025',
+  },
+  kz: {
+    logo_sub: 'Жол-құрылыс зертханасы',
+    nav_home: 'Басты бет', nav_services: 'Қызметтер', nav_contacts: 'Байланыс',
+    hero_badge: 'Аккредиттелген зертхана',
+    hero_desc: 'Қазақстанның тәуелсіз жол-құрылыс зертханасы. Құрылыс материалдарының кіріс және шығыс бақылауы.',
+    hero_btn1: 'Қызметтер', hero_btn2: 'Байланысу',
+    stat1: 'Жылдық тәжірибе', stat2: 'Тексерілген нысан', stat3: 'Сынақ дәлдігі',
+    strip_label: '«ДСК Приоритет» ЖШС',
+    strip_text: 'Жол-құрылыс материалдарының сапасын бақылау · Кіріс және шығыс бақылауы · Сынақтар және сертификаттау',
+    about_label: 'Компания туралы',
+    about_title: 'Жолдың сапасы\nзертханадан\nбасталады',
+    about_body: '«ДСК Приоритет» ЖШС — автомобиль жолдарын салу мен қайта жаңғырту кезінде қолданылатын құрылыс материалдарының тәуелсіз сапа бақылауын жүзеге асыратын мамандандырылған жол-құрылыс зертханасы.',
+    contacts_label: 'Байланыс',
+    contacts_hint: 'Қоңырау шалыңыз, поштаға немесе мессенджерге жазыңыз — жұмыс уақытында жауап береміз',
+    c_address_label: 'Мекенжай', c_address: 'БҚО, Орал қ., Желаево өндір. аймағы 33/2',
+    c_phone_label: 'Телефон',
+    c_email_label: 'Email',
+    c_hours_label: 'Жұмыс уақыты', c_hours: 'Дс–Жм: 09:00 – 18:00',
+    footer_copy: '© 2024 «ДСК Приоритет» ЖШС. Барлық құқықтар қорғалған.',
+    footer_rk: 'Қазақстан Республикасы',
+    srv_label: '«ДСК Приоритет» ЖШС',
+    srv_title: 'Біздің\nқызметтер',
+    srv_desc: 'ҚР нормативтік талаптарына сәйкес жол-құрылыс материалдарын зертханалық сынауының толық кешені.',
+    s1_title: 'Асфальтбетон қоспасын сынау',
+    s1_desc: 'Асфальтбетон қоспаларының физика-механикалық сипаттамаларын анықтау: суға қанығу, ісіну, беріктік шегі, қырылмауы, жарылмауы.',
+    s1_t1: 'Кіріс бақылауы', s1_t2: 'Шығыс бақылауы',
+    s2_title: 'Керндерді сынау',
+    s2_desc: 'Асфальтбетон жабынынан керндерді алу және зертханалық талдау: қабат қалыңдығын, тығыздығын, құрамын және адгезия сипаттамаларын анықтау.',
+    s2_t1: 'Бұрғылау үлгілері', s2_t2: 'Қабат талдауы',
+    s3_title: 'Бетон қоспасы мен бетонды сынау',
+    s3_desc: 'Жатқызу ыңғайлылығын, қысу және созу беріктігін, аяз төзімділігін, су өткізбеушілігін анықтау.',
+    s3_t1: 'Жаңа бетон', s3_t2: 'Қатайған бетон',
+    s4_title: 'Инертті материалдар',
+    s4_desc: 'Қиыршықтас, қаңылтыр, құм және басқа инертті материалдарды сынаудың толық кешені: гранулометрия, беріктік, аяз төзімділігі.',
+    s4_t1: 'Қиыршықтас / Тас', s4_t2: 'Құм', s4_t3: 'Топырақ',
+    acc_label: 'Құжаттама',
+    acc_title: 'Аккредиттеу\nаттестаты',
+    acc_desc: 'Зертхана ISO/IEC 17025 стандартының талаптарына сәйкес аккредиттеу рәсімінен өтті. Қазақстан Республикасының мемлекеттік бақылау органдары мойындайтын ресми сынақ хаттамаларын береміз.',
+    acc_btn: 'Аттестат көшірмесін сұрау',
+    acc_iso: 'ISO/IEC 17025',
+  },
+  en: {
+    logo_sub: 'Road Construction Laboratory',
+    nav_home: 'Home', nav_services: 'Services', nav_contacts: 'Contacts',
+    hero_badge: 'Accredited Laboratory',
+    hero_desc: 'Independent road construction laboratory of Kazakhstan. Incoming and outgoing quality control of construction materials.',
+    hero_btn1: 'Our Services', hero_btn2: 'Contact Us',
+    stat1: 'Years of Experience', stat2: 'Projects Tested', stat3: 'Test Accuracy',
+    strip_label: 'DSK Prioritet LLC',
+    strip_text: 'Road Construction Material Quality Control · Incoming & Outgoing Control · Testing & Certification',
+    about_label: 'About Us',
+    about_title: 'Road quality\nstarts in the\nlaboratory',
+    about_body: 'DSK Prioritet LLC is a specialized road construction laboratory providing independent quality control of construction materials used in road construction and reconstruction. We conduct tests on asphalt concrete mixes, concrete, cores and inert materials, ensuring compliance with the standards and regulations of the Republic of Kazakhstan.',
+    contacts_label: 'Contacts',
+    contacts_hint: 'Call, email or message us — we reply during business hours',
+    c_address_label: 'Address', c_address: 'WKO, Uralsk, Zhelaevo industrial zone 33/2',
+    c_phone_label: 'Phone',
+    c_email_label: 'Email',
+    c_hours_label: 'Working Hours', c_hours: 'Mon–Fri: 09:00 – 18:00',
+    footer_copy: '© 2024 DSK Prioritet LLC. All rights reserved.',
+    footer_rk: 'Republic of Kazakhstan',
+    srv_label: 'DSK Prioritet LLC',
+    srv_title: 'Our\nServices',
+    srv_desc: 'Full range of laboratory testing of road construction materials in accordance with the regulatory requirements of Kazakhstan.',
+    s1_title: 'Asphalt Concrete Mix Testing',
+    s1_desc: 'Determination of physical and mechanical properties of asphalt concrete mixes: water saturation, swelling, strength limit, shear resistance, crack resistance.',
+    s1_t1: 'Incoming Control', s1_t2: 'Outgoing Control',
+    s2_title: 'Core Testing',
+    s2_desc: 'Sampling and laboratory analysis of cores from asphalt concrete pavement: determination of layer thickness, density, composition and adhesion characteristics.',
+    s2_t1: 'Drilled Samples', s2_t2: 'Layer Analysis',
+    s3_title: 'Concrete Mix and Concrete Testing',
+    s3_desc: 'Determination of workability, compressive and tensile strength, frost resistance, water impermeability, concrete class and grade per GOST.',
+    s3_t1: 'Fresh Concrete', s3_t2: 'Hardened Concrete',
+    s4_title: 'Inert Materials',
+    s4_desc: 'Complete testing of crushed stone, gravel, sand and other inert materials: granulometry, strength, frost resistance, dust content.',
+    s4_t1: 'Crushed Stone / Gravel', s4_t2: 'Sand', s4_t3: 'Soil',
+    acc_label: 'Documentation',
+    acc_title: 'Accreditation\nCertificate',
+    acc_desc: 'The laboratory has been accredited in accordance with the requirements of ISO/IEC 17025. We issue official test reports recognized by the state supervisory authorities of the Republic of Kazakhstan.',
+    acc_btn: 'Request Certificate Copy',
+    acc_iso: 'ISO/IEC 17025',
+  }
+};
+
+let currentLang = 'ru';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', ['kz','ru','en'][i] === lang);
+  });
+  const t = T[lang];
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    if (t[key] !== undefined) {
+      if (el.tagName === 'H1' || el.tagName === 'H2') {
+        el.innerHTML = t[key].replace(/\n/g, '<br>');
+      } else {
+        el.textContent = t[key];
+      }
+    }
+  });
+  document.documentElement.lang = lang === 'kz' ? 'kk' : lang;
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-home').classList.toggle('active', name === 'home');
+  document.getElementById('nav-services').classList.toggle('active', name === 'services');
+  document.getElementById('nav-contacts').classList.remove('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  requestAnimationFrame(function () {
+    const inner = document.querySelector('.scroll-bg__inner');
+    if (inner) inner.style.transform = '';
+  });
+}
+
+function scrollToContacts(e) {
+  if (e) e.preventDefault();
+  const fromOtherPage = !document.getElementById('page-home').classList.contains('active');
+
+  document.querySelectorAll('.page').forEach(function (p) { p.classList.remove('active'); });
+  document.getElementById('page-home').classList.add('active');
+  document.getElementById('nav-home').classList.remove('active');
+  document.getElementById('nav-services').classList.remove('active');
+  document.getElementById('nav-contacts').classList.add('active');
+
+  function scroll() {
+    var block = document.getElementById('contacts');
+    if (!block) return;
+    var top = block.getBoundingClientRect().top + window.scrollY - 80;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  }
+
+  if (fromOtherPage) {
+    requestAnimationFrame(function () {
+      requestAnimationFrame(scroll);
+    });
+  } else {
+    scroll();
+  }
+}
+
+function initCarousels() {
+  document.querySelectorAll('#page-home .carousel').forEach(carousel => {
+    const track = carousel.querySelector('.carousel-track');
+    const slides = carousel.querySelectorAll('.carousel-slide');
+    const dotsWrap = carousel.querySelector('.carousel-dots');
+    let index = 0;
+    let timer;
+
+    slides.forEach((_, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'carousel-dot' + (i === 0 ? ' active' : '');
+      dot.setAttribute('aria-label', 'Слайд ' + (i + 1));
+      dot.addEventListener('click', () => goTo(i));
+      dotsWrap.appendChild(dot);
+    });
+
+    const dots = () => carousel.querySelectorAll('.carousel-dot');
+
+    function goTo(i) {
+      index = (i + slides.length) % slides.length;
+      track.style.transform = 'translateX(-' + (index * 100) + '%)';
+      dots().forEach((d, j) => d.classList.toggle('active', j === index));
+    }
+
+    function next() { goTo(index + 1); }
+    function prev() { goTo(index - 1); }
+
+    carousel.querySelector('.carousel-btn--next').addEventListener('click', next);
+    carousel.querySelector('.carousel-btn--prev').addEventListener('click', prev);
+
+    timer = setInterval(next, 5000);
+    carousel.addEventListener('mouseenter', () => clearInterval(timer));
+    carousel.addEventListener('mouseleave', () => { timer = setInterval(next, 5000); });
+  });
+}
+
+initCarousels();
+
+/* Параллакс: вся картинка целиком; внизу страницы — нижний слой (грунт) */
+(function initParallaxBg() {
+  const inner = document.querySelector('.scroll-bg__inner');
+  if (!inner) return;
+
+  const PARALLAX = 1.4;
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function update() {
+    const vh = window.innerHeight;
+    const imgH = inner.offsetHeight;
+    const maxTravel = Math.max(0, imgH - vh);
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+    const scrollY = window.scrollY;
+    const progress = scrollY / maxScroll;
+
+    let y = progress * maxTravel;
+    if (!prefersReduced && progress > 0) {
+      y = Math.pow(progress, PARALLAX) * maxTravel;
+    }
+
+    inner.style.transform = 'translate3d(0,' + (-y) + 'px,0)';
+  }
+
+  let ticking = false;
+  window.addEventListener('scroll', function () {
+    if (!ticking) {
+      requestAnimationFrame(function () {
+        update();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+
+  window.addEventListener('resize', update);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(update);
+  }
+  window.addEventListener('load', update);
+  update();
+})();
+</script>
+</body>
+</html>
